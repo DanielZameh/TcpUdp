@@ -250,9 +250,9 @@ function animateTCP(){
     ], { duration: 1, fill: 'forwards' });
     el.style.animation = 'none';
     requestAnimationFrame(() => {
-      el.style.transition = `left 1.1s ease ${step.delay}s, opacity 0.3s ease ${step.delay}s`;
+      el.style.transition = 'left 1.1s ease, opacity 0.3s ease';
       el.style.opacity = '0';
-      setTimeout(() => {
+      later(() => {
         el.style.opacity = '1';
         el.style.left = step.from === 'left' ? 'calc(100% - 120px)' : '0%';
       }, step.delay * 1000);
@@ -278,13 +278,13 @@ function animateUDP(){
     el.style.left = '0%';
     el.style.opacity = '0';
     diagram.appendChild(el);
-    setTimeout(() => {
+    later(() => {
       el.style.transition = `left 1s linear, opacity 0.3s ease`;
       el.style.opacity = '1';
       const targetLeft = step.dropped ? '45%' : 'calc(100% - 120px)';
       el.style.left = targetLeft;
       if(step.dropped){
-        setTimeout(() => {
+        later(() => {
           el.classList.add('dropped');
           el.textContent = step.label + ' lost';
           el.style.opacity = '0.6';
@@ -295,7 +295,11 @@ function animateUDP(){
 }
 
 let mode = 'tcp';
+let timers = [];
+function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
 function runAnimation(){
+  timers.forEach(clearTimeout);
+  timers = [];
   if(mode === 'tcp') animateTCP(); else animateUDP();
   renderStats(mode);
 }
